@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.devtoys.DevToys</id>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>DevToys</name>
+  <summary>A Swiss Army knife for developers</summary>
+
+  <developer id="app.devtoys">
+    <name>The DevToys Developers</name>
+  </developer>
+
+  <description>
+    <p>DevToys helps with daily development tasks by offering a bundle of tiny tools designed to do quick, specific tiny tasks. No need to use many untrustworthy websites to simply decode a text or compress an image. With Smart Detection, the app intuitively selects the best tool for the data on your clipboard.</p>
+    <p>DevToys 2.0 comes with 30 default tools:</p>
+    <ul>
+      <li>Converters: JSON &lt;&gt; YAML, Date, Number bases...</li>
+      <li>Encoders/Decoders: HTML, URLs, Base64, GZip, JWT, QR Code...</li>
+      <li>Formatters: JSON, SQL, XML...</li>
+      <li>Generators: Hash &amp; Checksum, Lorem Ipsum, Password...</li>
+      <li>Graphics Tools: Color Blindness Simulator, PNG/JPEG Compressor...</li>
+      <li>Testers: JSONPath, RegEx, XML...</li>
+      <li>Text Utilities: Markdown Preview, Text Comparer, Analyzer &amp; Utilities...</li>
+    </ul>
+    <p>More tools are available through extensions, and you can develop your own.</p>
+  </description>
+
+  <launchable type="desktop-id">app.devtoys.DevToys.desktop</launchable>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#d5c2ff</color>
+    <color type="primary" scheme_preference="dark">#32005f</color>
+  </branding>
+
+  <content_rating type="oars-1.1" />
+
+  <url type="homepage">https://devtoys.app/</url>
+  <url type="bugtracker">https://github.com/DevToys-app/DevToys/issues</url>
+  <url type="contribute">https://github.com/DevToys-app/DevToys/blob/main/CONTRIBUTING.md</url>
+  <url type="vcs-browser">https://github.com/DevToys-app/DevToys</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/DevToys-app/DevToys/main/assets/screenshots/screenshot3.png</image>
+      <caption>DevToys main window</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/DevToys-app/DevToys/main/assets/screenshots/screenshot4.png</image>
+      <caption>DevToys tools</caption>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="v2.0.9.0" date="2026-01-08">
+      <url type="details">https://github.com/DevToys-app/DevToys/releases/tag/v2.0.9.0</url>
+      <description>
+        <ul>
+          <li>Fixed a vulnerability related to extensions installation.</li>
+          <li>Improved translations.</li>
+          <li>New extensions available through Extension Manager: JSON to Python, Geo, ExtensionKit, Msgpack, ColorCodeConverter, C# to TypeScript, CodeFormatter, UUID Hyphen Formatter, and more. There are now a total of 44 extensions available for DevToys!</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>
