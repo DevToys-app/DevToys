@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DevToys
+GenericName=Developer Tools
+Comment=A Swiss Army knife for developers
+Exec=devtoys
+Icon=app.devtoys.DevToys
+Terminal=false
+Categories=Development;Utility;
+Keywords=devtoys;developer;converter;formatter;encoder;decoder;
+StartupNotify=false
