@@ -31,7 +31,10 @@ internal partial class LinuxProgram
 
     internal LinuxProgram()
     {
-        Application = Gtk.Application.New(null, Gio.ApplicationFlags.NonUnique);
+        // Use a proper application id so GTK reports it as the window app_id/WM_CLASS and
+        // resolves the window icon by name, allowing the desktop environment to match the
+        // window with its desktop entry (app.devtoys.DevToys.desktop) and icon.
+        Application = Gtk.Application.New(Constants.ApplicationId, Gio.ApplicationFlags.NonUnique);
 
         GLib.Functions.SetPrgname("DevToys");
         // Set the human-readable application name for app bar and task list.

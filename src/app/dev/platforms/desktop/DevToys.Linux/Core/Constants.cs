@@ -4,6 +4,10 @@ namespace DevToys.Linux.Core;
 
 internal static class Constants
 {
+    // Reverse-DNS application id. Keep it in sync with the desktop entry,
+    // the AppStream metainfo file and the installed icon name.
+    internal const string ApplicationId = "app.devtoys.DevToys";
+
     internal static readonly string AppCacheDirectory = GetAppCacheDirectory();
 
     internal static string PluginInstallationFolder => Path.Combine(AppCacheDirectory, "Plugins");
