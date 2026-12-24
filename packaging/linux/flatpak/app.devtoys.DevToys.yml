@@ -1,0 +1,121 @@
+# Flatpak manifest for DevToys.
+# Build instructions are in packaging/linux/flatpak/README.md.
+
+id: app.devtoys.DevToys
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.dotnet8
+  - org.freedesktop.Sdk.Extension.node22
+build-options:
+  append-path: /usr/lib/sdk/node22/bin:/usr/lib/sdk/dotnet8/bin
+  append-ld-library-path: /usr/lib/sdk/dotnet8/lib
+  append-pkg-config-path: /usr/lib/sdk/dotnet8/lib/pkgconfig
+
+command: devtoys
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Needed to browse and install extensions from the Extension Manager
+  - --share=network
+
+modules:
+  - name: devtoys
+    buildsystem: simple
+    sources:
+      # Application sources
+      - type: git
+        url: https://github.com/DevToys-app/DevToys.git
+        tag: v2.0.9.0
+        commit: 89e614bdb38c2b969fc599e763f93cb9820fff26
+      # Monaco Editor (not bundled in the repository, loaded from wwwroot/lib/monaco-editor)
+      - type: archive
+        url: https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.39.0.tgz
+        dest: tools/.temp/monaco-editor
+        sha512: ce16d9d8dc7dded2d1f1a2662f6cc8d66849a6c97cec731e6cd04ce91f33e292dfb3ca63eb4e29215215c321754e2bdc7cdb483e93172fe9dbdc3b01984ff1e9
+      - type: shell
+        commands:
+          - mkdir -p src/app/dev/DevToys.Blazor/wwwroot/lib/monaco-editor
+          - mv tools/.temp/monaco-editor/min src/app/dev/DevToys.Blazor/wwwroot/lib/monaco-editor
+      # Dotnet dependencies (offline NuGet source generated with flatpak-dotnet-generator)
+      - sources/nuget/devtoys-linux.json
+      - type: shell
+        commands:
+          - dotnet nuget update source nuget --source nuget-sources
+      # Node.js dependencies (offline npm cache generated with flatpak-node-generator)
+      - sources/node/sources.json
+      - type: file
+        path: sources/node/package-lock.json
+        dest: src/app/dev/DevToys.Blazor
+    build-options:
+      env:
+        npm_config_cache: /run/build/devtoys/flatpak-node/npm-cache
+        npm_config_nodedir: /usr/lib/sdk/node22
+      arch:
+        aarch64:
+          env:
+            DOTNET_ARCH: "arm64"
+            DOTNET_RUNTIME: "linux-arm64"
+        x86_64:
+          env:
+            DOTNET_ARCH: "x64"
+            DOTNET_RUNTIME: "linux-x64"
+    build-commands:
+      - dotnet restore -p:RestoreNpm=true src/DevToys-Linux.sln
+      - dotnet build src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj
+        --configuration Release --self-contained true /p:PublishTrimmed=false
+      - dotnet publish src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj
+        --configuration Release --framework net8.0 --runtime $DOTNET_RUNTIME --self-contained true
+        /p:PublishSingleFile=false /p:PublishReadyToRun=false /p:PublishTrimmed=false
+        /p:RuntimeIdentifierOverride=$DOTNET_RUNTIME /p:Unpackaged=true
+      - mkdir -p ${FLATPAK_DEST}/lib/app.devtoys.DevToys
+      - cp -r ${FLATPAK_BUILDER_BUILDDIR}/bin/Release/AnyCPU/DevToys.Linux/net8.0/$DOTNET_RUNTIME/* ${FLATPAK_DEST}/lib/app.devtoys.DevToys
+      - cp LICENSE.md ${FLATPAK_DEST}/lib/app.devtoys.DevToys
+    cleanup:
+      - wwwroot/_content
+      - DevToys.Linux.staticwebassets.runtime.json
+
+  - name: devtoys-tools
+    buildsystem: simple
+    sources:
+      # Tools sources (DevToys.Tools commit matching DevToys v2.0.9.0)
+      - type: git
+        url: https://github.com/DevToys-app/DevToys.Tools.git
+        commit: 3621a0e694b63f4b2393a62432c7b4cd8ac17768
+      # Dotnet dependencies (offline NuGet source generated with flatpak-dotnet-generator)
+      - sources/nuget/devtoys-tools.json
+      - type: shell
+        commands:
+          - dotnet nuget update source nuget --source nuget-sources
+    build-commands:
+      - dotnet pack --configuration Release src/DevToys.Tools/DevToys.Tools.csproj
+      - mkdir -p ${FLATPAK_DEST}/lib/app.devtoys.DevToys/Plugins/DevToys.Tools
+      - unzip ${FLATPAK_BUILDER_BUILDDIR}/bin/Release/AnyCPU/DevToys.Tools/DevToys.Tools.*.nupkg -d ${FLATPAK_DEST}/lib/app.devtoys.DevToys/Plugins/DevToys.Tools
+
+  - name: devtoys-bin
+    buildsystem: simple
+    sources:
+      - type: script
+        dest-filename: launch-devtoys.sh
+        commands:
+          - exec /app/lib/app.devtoys.DevToys/DevToys.Linux "$@"
+    build-commands:
+      - mkdir -p ${FLATPAK_DEST}/bin
+      - install ${FLATPAK_BUILDER_BUILDDIR}/launch-devtoys.sh ${FLATPAK_DEST}/bin/devtoys
+
+  - name: devtoys-data
+    buildsystem: simple
+    sources:
+      - type: dir
+        path: data
+    build-commands:
+      - mkdir -p ${FLATPAK_DEST}/share/applications
+      - cp ${FLATPAK_BUILDER_BUILDDIR}/app.devtoys.DevToys.desktop ${FLATPAK_DEST}/share/applications
+      - mkdir -p ${FLATPAK_DEST}/share/metainfo
+      - cp ${FLATPAK_BUILDER_BUILDDIR}/app.devtoys.DevToys.metainfo.xml ${FLATPAK_DEST}/share/metainfo
+      - mkdir -p ${FLATPAK_DEST}/share/icons
+      - cp -r ${FLATPAK_BUILDER_BUILDDIR}/icons/* ${FLATPAK_DEST}/share/icons
